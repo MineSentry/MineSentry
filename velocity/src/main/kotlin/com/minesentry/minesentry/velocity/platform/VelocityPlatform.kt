@@ -15,4 +15,9 @@ class VelocityPlatform(
 
     override val server: MsServer = nativeServer.patch()
 
+    override val platformId: String = "velocity"
+
+    /** プロキシは Minecraft バージョンに依存しない */
+    override val minecraftVersion: String? = null
+
 }

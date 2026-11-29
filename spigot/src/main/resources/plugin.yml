@@ -23,3 +23,9 @@ permissions:
     description: "status コマンドを許可"
   minesentry.command.check:
     description: "check コマンドを許可"
+  minesentry.command.version:
+    description: "version コマンドを許可"
+    default: op
+  minesentry.notification.update:
+    description: "参加時に新しいバージョンの通知を受け取る"
+    default: op

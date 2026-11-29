@@ -14,6 +14,13 @@ data class MsConfig(
     )
     var api: Api = Api(),
 
+    /** アップデート確認に関する設定 */
+    @TomlComments(
+        "==============================",
+        "   [ アップデート確認の設定 ]",
+        "=============================="
+    )
+    var update: Update = Update(),
 
     /** コンフィグのバージョン */
     @TomlComments(
@@ -26,7 +33,7 @@ data class MsConfig(
 
     companion object {
         /** 現在のコンフィグのバージョン */
-        const val NOW_CONFIG_VERSION = 1
+        const val NOW_CONFIG_VERSION = 2
     }
 
     @Serializable
@@ -45,6 +52,30 @@ data class MsConfig(
             "Def: \"\""
         )
         var key: String? = "",
+    )
+
+    @Serializable
+    data class Update(
+        /** アップデート確認を行うか */
+        @TomlComments(
+            "新しいバージョンが公開されているかを定期的に確認し、コンソールに通知します。",
+            "Def: true"
+        )
+        var enabled: Boolean = true,
+
+        /** 権限を持つプレイヤーの参加時に通知するか */
+        @TomlComments(
+            "権限 (minesentry.notification.update / MODはOP) を持つプレイヤーが参加したときにも通知します。",
+            "Def: true"
+        )
+        var notifyPlayers: Boolean = true,
+
+        /** 通知するリリースの種類 */
+        @TomlComments(
+            "通知するリリースの種類 - RELEASE: 正式版のみ / BETA: ベータ版も含む / ALPHA: すべて",
+            "Def: \"RELEASE\""
+        )
+        var channel: String = "RELEASE",
     )
 
 }

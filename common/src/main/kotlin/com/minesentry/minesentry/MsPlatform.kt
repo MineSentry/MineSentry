@@ -16,4 +16,10 @@ interface MsPlatform {
     /** サーバーのパッチ */
     val server: MsServer
 
+    /** ダウンロードページのプラットフォーム ID（fabric / neoforge / spigot / velocity） */
+    val platformId: String
+
+    /** サーバーの Minecraft バージョン。プロキシなど Minecraft バージョンに依存しない場合は null */
+    val minecraftVersion: String?
+
 }

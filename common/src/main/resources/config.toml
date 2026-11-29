@@ -1,17 +1,29 @@
+# コンフィグのバージョン
+# 絶対に変更しないでください！
+configVersion = 2
+
 # ==============================
 #    [ APIの設定 ]
 # ==============================
-[API]
-# APIサーバーのURL
-# Def: "https://api.minesentry.com/"
-url = "https://api.minesentry.com/"
+[api]
+  # APIサーバーのURL
+  # Def: "https://api.minesentry.com/"
+  url = "https://api.minesentry.com/"
+  # APIキー - コミュニティ登録をすることで取得できます。( https://minesentry.com/docs/procedures/community )
+  # 設定することで、警告機能の利用が可能になります。
+  # Def: ""
+  key = ""
 
-# APIキー - コミュニティ登録をすることで取得できます。( https://minesentry.com/docs/procedures/community )
-# 設定することで、警告機能の利用が可能になります。
-# Def: ""
-key = ""
-
-
-# コンフィグのバージョン
-# 絶対に変更しないでください！
-configVersion = 1
+# ==============================
+#    [ アップデート確認の設定 ]
+# ==============================
+[update]
+  # 新しいバージョンが公開されているかを定期的に確認し、コンソールに通知します。
+  # Def: true
+  enabled = true
+  # 権限 (minesentry.notification.update / MODはOP) を持つプレイヤーが参加したときにも通知します。
+  # Def: true
+  notifyPlayers = true
+  # 通知するリリースの種類 - RELEASE: 正式版のみ / BETA: ベータ版も含む / ALPHA: すべて
+  # Def: "RELEASE"
+  channel = "RELEASE"

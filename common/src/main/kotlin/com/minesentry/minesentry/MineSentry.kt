@@ -11,6 +11,7 @@ import com.minesentry.minesentry.config.ConfigHelper
 import com.minesentry.minesentry.event.MsPlayerLoginEvent
 import com.minesentry.minesentry.event.MsPlayerPostLoginEvent
 import com.minesentry.minesentry.util.ApiUtil
+import com.minesentry.minesentry.util.UpdateChecker
 import net.kyori.adventure.text.minimessage.MiniMessage
 import kotlin.system.measureTimeMillis
 
@@ -58,10 +59,15 @@ object MineSentry {
             platformRunnable.run()
         }
 
-        platform.logger.info("MineSentryが起動しました！ (${times}ms)")
+        platform.logger.info("MineSentry v${UpdateChecker.currentVersion} が起動しました！ (${times}ms)")
+
+        // アップデート確認（バックグラウンド）
+        UpdateChecker.start()
     }
 
-    fun onDisable() {}
+    fun onDisable() {
+        UpdateChecker.stop()
+    }
 
     fun onPlayerLogin(event: MsPlayerLoginEvent) {
         val player = event.player
@@ -77,12 +83,16 @@ object MineSentry {
 
         // プレイヤーが登録されていなければ無視
         val playerData = result?.activeGbans?.firstOrNull() ?: return
+        val tagLine = if (playerData.tags.isEmpty()) "" else
+            "<gray>種類: </gray><yellow>${playerData.tags.joinToString(", ") { it.name }}</yellow><br>"
 
         event.reject(
             "<gold><b>[MineSentry]</b></gold>" +
             "<br><b><red>あなたはグローバルBANされています！</red></b><br>" +
             "<br>" +
-            "<gray>理由: </gray><yellow>${playerData.reason}</yellow><br><br>" +
+            "<gray>理由: </gray><yellow>${playerData.reason}</yellow><br>" +
+            tagLine +
+            "<br>" +
             "<gray>※詳細の確認・異議申し立てを希望する場合は、               <br>" +
             "          <u>https://minesentry.com/</u> にアクセスしてください。</gray>"
         )
@@ -90,6 +100,10 @@ object MineSentry {
 
     fun onPostLogin(event: MsPlayerPostLoginEvent) {
         val player = event.player
+
+        // 新しいバージョンがあれば権限を持つプレイヤーに通知する（確認済みの結果を使うので通信しない）
+        UpdateChecker.notifyPlayer(player)
+
         val playerData = ApiUtil.getCacheOrRequestPlayerData(player.uuid) ?: return
 
         if (playerData.activeWarns.isEmpty() && playerData.activeGbans.isEmpty()) return

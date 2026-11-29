@@ -15,4 +15,10 @@ class SpigotPlatform(
 
     override val server: MsServer = nativeServer.patch()
 
+    override val platformId: String = "spigot"
+
+    /** `1.21.4-R0.1-SNAPSHOT` → `1.21.4` */
+    override val minecraftVersion: String? =
+        Regex("""^\d+(\.\d+)+""").find(nativeServer.bukkitVersion)?.value
+
 }

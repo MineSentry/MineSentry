@@ -15,4 +15,12 @@ class ModPlatform(
 
     override val server: MsServer = nativeServer.patch()
 
+    override val platformId: String =
+        //? if fabric
+        "fabric"
+        //? if neoforge
+        //"neoforge"
+
+    override val minecraftVersion: String? = nativeServer.serverVersion
+
 }

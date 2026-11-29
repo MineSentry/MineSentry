@@ -7,6 +7,7 @@ import com.minesentry.minesentry.MineSentry
 import com.minesentry.minesentry.command.aguments.Arguments
 import com.minesentry.minesentry.command.aguments.resolver.PlayerResolver
 import com.minesentry.minesentry.util.ApiUtil
+import com.minesentry.minesentry.util.UpdateChecker
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.context.CommandContext
@@ -44,6 +45,7 @@ object MsCommand {
                 }
 
                 MineSentry.newApiClient()
+                UpdateChecker.start()
 
                 source.sender.sendCompleteMessage("設定を再読み込みしました！")
 
@@ -88,6 +90,32 @@ object MsCommand {
                 Command.SINGLE_SUCCESS
             }
 
+        val versionNode = Commands.literal<S>("version")
+            .requires { sourceAdapter.adapt(it).hasPermission("minesentry.command.version") }
+            .executes { ctx ->
+                val sender = sourceAdapter.adapt(ctx.source).sender
+                val platform = MineSentry.platform
+                val mc = platform.minecraftVersion?.let { " / MC $it" }.orEmpty()
+                sender.sendRichMessage(
+                    "<gold><b>MineSentry</b></gold> <aqua>v${UpdateChecker.currentVersion}</aqua>" +
+                            " <gray>(${platform.platformId}$mc)</gray>"
+                )
+                sender.sendMessage(Component.text("最新バージョンを確認しています...", NamedTextColor.GRAY))
+                try {
+                    val result = UpdateChecker.check()
+                    if (result.updateAvailable || result.currentDeprecated) {
+                        sender.sendRichMessage(UpdateChecker.playerMessage(result))
+                    } else if (result.latest == null) {
+                        sender.sendRichMessage("<gray>このプラットフォーム向けの配布情報が見つかりませんでした。</gray>")
+                    } else {
+                        sender.sendCompleteMessage("最新バージョンを使用しています。")
+                    }
+                } catch (e: Exception) {
+                    sender.sendErrorMessage("アップデートの確認中にエラーが発生しました: ${e.message ?: e.javaClass.simpleName}")
+                }
+                Command.SINGLE_SUCCESS
+            }
+
         val checkNode = Commands.literal<S>("check")
             .requires { sourceAdapter.adapt(it).hasPermission("minesentry.command.check") }
             .then(Arguments.player("player", sourceAdapter)
@@ -106,6 +134,7 @@ object MsCommand {
             Commands.literal<S>("minesentry")
                 .then(reloadNode)
                 .then(statusNode)
+                .then(versionNode)
                 .then(checkNode)
         )
 
@@ -113,6 +142,7 @@ object MsCommand {
             Commands.literal<S>("msentry")
                 .then(reloadNode)
                 .then(statusNode)
+                .then(versionNode)
                 .then(checkNode)
         )
     }
@@ -163,8 +193,16 @@ object MsCommand {
             .getOrElse(page - 1) { emptyList() }
             .joinToString("<br>") { (punishment, type) ->
                 val id = punishment.id
+                // コミュニティのタグ設定で扱いが変わったときは元の種別を添える
+                val original = punishment.type
+                    ?.takeIf { it != type }
+                    ?.let { " <dark_gray>(元: ${it.name})</dark_gray>" }
+                    ?: ""
+                val tags = punishment.tags.joinToString("") {
+                    " <hover:show_text:'<gray>${it.key}</gray>'><dark_aqua>[${it.name}]</dark_aqua></hover>"
+                }
                 "<aqua><click:open_url:'https://minesentry.com/punishments/$id'>#$id</click></aqua>" +
-                        "<gray>(<gold>${type.name}</gold>) -</gray> <yellow>${punishment.reason}</yellow>"
+                        "<gray>(<gold>${type.name}</gold>$original) -</gray> <yellow>${punishment.reason}</yellow>$tags"
             }
 
         fun pageLink(target: Int, label: String) =
