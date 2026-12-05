@@ -27,4 +27,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - run: bash ./gradlew releaseInfo
+      - name: Build all targets
+        # Maven Central の一時エラー（429 レート制限など）で落ちることがあるため、待ってから再試行する
+        run: |
+          for i in 1 2 3; do
+            bash ./gradlew releaseInfo && exit 0
+            echo "::warning::Gradle build failed (attempt $i/3)"
+            [ "$i" -lt 3 ] && sleep $((i * 60))
+          done
+          exit 1
