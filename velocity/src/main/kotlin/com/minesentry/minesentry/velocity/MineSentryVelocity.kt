@@ -22,6 +22,7 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.Plugin
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import org.bstats.velocity.Metrics
 import org.slf4j.Logger
 import java.nio.file.Path
 import java.util.logging.Level
@@ -37,7 +38,12 @@ class MineSentryVelocity @Inject constructor(
     private val proxy: ProxyServer,
     slf4jLogger: Logger,
     @param:DataDirectory dataDirectory: Path,
+    private val metricsFactory: Metrics.Factory,
 ) {
+
+    companion object {
+        private const val BSTATS_PLUGIN_ID = 32477
+    }
 
     private val logger = julLogger(slf4jLogger)
     private val dataDir = dataDirectory.toFile()
@@ -52,6 +58,9 @@ class MineSentryVelocity @Inject constructor(
 
         MineSentry.onEnable {
             registerCommands()
+
+            // bStats（旧 MineSentry-Velocity と同じ ID で統計を引き継ぐ）
+            metricsFactory.make(this, BSTATS_PLUGIN_ID)
         }
     }
 

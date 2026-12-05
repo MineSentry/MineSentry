@@ -11,6 +11,7 @@ import com.minesentry.minesentry.spigot.platform.MsPlayerImpl
 import com.minesentry.minesentry.spigot.platform.SpigotPlatform
 import com.mojang.brigadier.CommandDispatcher
 import net.md_5.bungee.api.chat.BaseComponent
+import org.bstats.bukkit.Metrics
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
@@ -39,8 +40,15 @@ class MineSentrySpigot : JavaPlugin(), Listener {
                 setExecutor(command)
                 tabCompleter = command
             }
+
+            // bStats（旧 MineSentry-Spigot と同じ ID で統計を引き継ぐ）
+            Metrics(this, BSTATS_PLUGIN_ID)
         }
 
+    }
+
+    companion object {
+        private const val BSTATS_PLUGIN_ID = 32476
     }
 
     override fun onDisable() {

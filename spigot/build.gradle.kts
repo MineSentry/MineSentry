@@ -22,6 +22,14 @@ dependencies {
     compileOnly(libs.bridger)
     // Spigot/Paper does not bundle Kotlin; shade stdlib so the plugin can load.
     shade(kotlin("stdlib"))
+
+    implementation(libs.bstats.bukkit)
+    shade(libs.bstats.bukkit)
+}
+
+// bStats は他プラグインとの衝突を避けるためリロケートが必須（しないと起動時に例外になる）
+tasks.shadowJar {
+    relocate("org.bstats", "com.minesentry.minesentry.spigot.libs.bstats")
 }
 
 kotlin {
